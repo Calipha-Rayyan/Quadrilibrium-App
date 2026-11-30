@@ -31,6 +31,14 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardColor = isDark
+        ? AppColors.surfaceCard
+        : theme.colorScheme.surfaceContainerHighest;
+    final resolvedBorder =
+        borderColor ?? (isDark ? AppColors.border : theme.colorScheme.outline);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -39,12 +47,9 @@ class AppCard extends StatelessWidget {
         child: Ink(
           padding: padding,
           decoration: BoxDecoration(
-            color: AppColors.surfaceCard,
+            color: cardColor,
             borderRadius: BorderRadius.circular(AppRadii.lg),
-            border: Border.all(
-              color: borderColor ?? AppColors.border,
-              width: 1,
-            ),
+            border: Border.all(color: resolvedBorder, width: 1),
           ),
           child: Row(
             children: [

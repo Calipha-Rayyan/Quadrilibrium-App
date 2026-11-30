@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quadrilibrium/app/app.dart';
@@ -23,7 +24,7 @@ void main() {
     'App launches at Welcome, validates login, and navigates to Home',
     (WidgetTester tester) async {
       await setPhoneViewport(tester);
-      await tester.pumpWidget(const QuadrilibriumApp());
+      await tester.pumpWidget(const ProviderScope(child: QuadrilibriumApp()));
       await tester.pumpAndSettle();
 
       expect(find.text('Quadrilibrium'), findsOneWidget);
@@ -51,7 +52,9 @@ void main() {
     (WidgetTester tester) async {
       await setPhoneViewport(tester);
       await tester.pumpWidget(
-        const QuadrilibriumApp(initialLocation: RouteNames.home),
+        const ProviderScope(
+          child: QuadrilibriumApp(initialLocation: RouteNames.home),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -72,7 +75,7 @@ void main() {
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Reduced motion'), findsOneWidget);
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.byKey(const Key('reduced_motion_switch')));
       await tester.pumpAndSettle();
 
       // Open Reset confirmation dialog and confirm reset
@@ -90,7 +93,9 @@ void main() {
   ) async {
     await setPhoneViewport(tester);
     await tester.pumpWidget(
-      const QuadrilibriumApp(initialLocation: RouteNames.waterIntake),
+      const ProviderScope(
+        child: QuadrilibriumApp(initialLocation: RouteNames.waterIntake),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -109,7 +114,9 @@ void main() {
   ) async {
     await setPhoneViewport(tester);
     await tester.pumpWidget(
-      const QuadrilibriumApp(initialLocation: RouteNames.schedule),
+      const ProviderScope(
+        child: QuadrilibriumApp(initialLocation: RouteNames.schedule),
+      ),
     );
     await tester.pumpAndSettle();
 

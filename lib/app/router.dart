@@ -10,6 +10,7 @@ import '../presentation/screens/academics/saved_sheets_screen.dart';
 import '../presentation/screens/academics/schedule_generator_screen.dart';
 import '../presentation/screens/academics/study_flashcards_screen.dart';
 import '../presentation/screens/academics/subject_flashcards_screen.dart';
+import '../presentation/screens/academics/task_detail_screen.dart';
 import '../presentation/screens/auth/login_screen.dart';
 import '../presentation/screens/auth/register_screen.dart';
 import '../presentation/screens/auth/register_success_screen.dart';
@@ -91,6 +92,16 @@ GoRouter createAppRouter({String initialLocation = RouteNames.welcome}) {
       GoRoute(
         path: RouteNames.newTask,
         builder: (context, state) => const NewTaskScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.taskDetail,
+        builder: (context, state) =>
+            TaskDetailScreen(taskId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: RouteNames.editTask,
+        builder: (context, state) =>
+            NewTaskScreen(taskId: state.pathParameters['id']),
       ),
       GoRoute(
         path: RouteNames.pomodoro,

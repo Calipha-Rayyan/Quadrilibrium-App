@@ -17,7 +17,9 @@ class TaskModel {
     required this.type,
     required this.deadlineLabel,
     required this.durationMinutes,
+    this.description = '',
     this.isCompleted = false,
+    this.isFavourite = false,
   });
 
   final String id;
@@ -25,7 +27,9 @@ class TaskModel {
   final TaskType type;
   final String deadlineLabel;
   final int durationMinutes;
+  final String description;
   final bool isCompleted;
+  final bool isFavourite;
 
   String get durationLabel {
     if (durationMinutes >= 60 && durationMinutes % 60 == 0) {
@@ -39,7 +43,9 @@ class TaskModel {
     TaskType? type,
     String? deadlineLabel,
     int? durationMinutes,
+    String? description,
     bool? isCompleted,
+    bool? isFavourite,
   }) {
     return TaskModel(
       id: id,
@@ -47,7 +53,9 @@ class TaskModel {
       type: type ?? this.type,
       deadlineLabel: deadlineLabel ?? this.deadlineLabel,
       durationMinutes: durationMinutes ?? this.durationMinutes,
+      description: description ?? this.description,
       isCompleted: isCompleted ?? this.isCompleted,
+      isFavourite: isFavourite ?? this.isFavourite,
     );
   }
 }

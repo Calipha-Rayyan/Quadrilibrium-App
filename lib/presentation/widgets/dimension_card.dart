@@ -20,6 +20,12 @@ class DimensionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardColor = isDark
+        ? AppColors.surfaceCard
+        : theme.colorScheme.surfaceContainerHighest;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -28,7 +34,7 @@ class DimensionCard extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.surfaceCard,
+            color: cardColor,
             borderRadius: BorderRadius.circular(AppRadii.lg),
             border: Border.all(
               color: accentColor.withValues(alpha: 0.45),
@@ -50,7 +56,7 @@ class DimensionCard extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 title,
-                style: Theme.of(context).textTheme.titleMedium
+                style: theme.textTheme.titleMedium
                     ?.copyWith(color: accentColor, fontSize: 15),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -58,8 +64,7 @@ class DimensionCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 metricSubtitle,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.textSecondary, fontSize: 12),
+                style: theme.textTheme.bodySmall,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

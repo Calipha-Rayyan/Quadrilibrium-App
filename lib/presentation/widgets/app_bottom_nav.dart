@@ -25,10 +25,18 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.surface : theme.colorScheme.surface;
+    final borderColor = isDark ? AppColors.border : theme.colorScheme.outline;
+    final inactiveColor = isDark
+        ? AppColors.textSecondary
+        : theme.colorScheme.onSurfaceVariant;
+
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border(top: BorderSide(color: borderColor, width: 1)),
       ),
       child: SafeArea(
         top: false,
@@ -39,8 +47,8 @@ class AppBottomNav extends StatelessWidget {
               final tab = _tabs[index];
               final isSelected = index == currentIndex;
               final color = isSelected
-                  ? AppColors.brandViolet
-                  : AppColors.textSecondary;
+                  ? theme.colorScheme.primary
+                  : inactiveColor;
 
               return Expanded(
                 child: Semantics(

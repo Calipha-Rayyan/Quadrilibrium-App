@@ -26,6 +26,19 @@ class AppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final resolvedTitleColor = (!isDark && titleColor == AppColors.textPrimary)
+        ? theme.colorScheme.onSurface
+        : titleColor;
+    final backBg = isDark
+        ? AppColors.surfaceCard
+        : theme.colorScheme.surfaceContainerHighest;
+    final backBorder = isDark ? AppColors.border : theme.colorScheme.outline;
+    final backIconColor = isDark
+        ? AppColors.textPrimary
+        : theme.colorScheme.onSurface;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,13 +64,13 @@ class AppHeader extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceCard,
+                        color: backBg,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: backBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         LucideIcons.chevronLeft,
-                        color: AppColors.textPrimary,
+                        color: backIconColor,
                         size: 20,
                       ),
                     ),
@@ -73,8 +86,10 @@ class AppHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
         Text(
           title,
-          style: Theme.of(context).textTheme.headlineLarge
-              ?.copyWith(color: titleColor, height: 1.15),
+          style: theme.textTheme.headlineLarge?.copyWith(
+            color: resolvedTitleColor,
+            height: 1.15,
+          ),
         ),
         if (subtitle != null && subtitle!.isNotEmpty) ...[
           const SizedBox(height: 6),

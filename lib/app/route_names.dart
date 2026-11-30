@@ -17,7 +17,12 @@ abstract final class RouteNames {
   static const String academics = '/academics';
   static const String schedule = '/academics/schedule';
   static const String newTask = '/academics/new-task';
+  static const String taskDetail = '/academics/task/:id';
+  static const String editTask = '/academics/task/:id/edit';
   static const String pomodoro = '/academics/pomodoro';
+
+  static String taskDetailPath(String taskId) => '/academics/task/$taskId';
+  static String editTaskPath(String taskId) => '/academics/task/$taskId/edit';
   static const String bluttering = '/academics/bluttering';
   static const String savedSheets = '/academics/saved-sheets';
   static const String flashcards = '/academics/flashcards';

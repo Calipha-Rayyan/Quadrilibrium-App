@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/route_names.dart';
+import '../../../app/spacing.dart';
 import '../../../app/theme_tokens.dart';
+import '../../providers/tasks_provider.dart';
 import '../../view_models/app_state.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/aurora_scaffold.dart';
@@ -11,8 +14,9 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/secondary_button.dart';
 
 /// Screen 08 — Settings / Profile (plus Screens 09 Reset & 10 Sign Out dialogs,
-/// avatar picker, name editor, Reduced Motion toggle, and Explore UI states).
-class SettingsScreen extends StatelessWidget {
+/// avatar picker, name editor, Reduced Motion toggle, Dark Theme toggle, and
+/// Explore UI states).
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   static const List<IconData> _avatarIcons = [
@@ -146,7 +150,7 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _confirmReset(BuildContext context) async {
+  Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
     final confirmed = await showAppConfirmDialog(
       context: context,
       title: 'Reset all progress?',
@@ -155,6 +159,7 @@ class SettingsScreen extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
     AppStateScope.of(context).resetAllProgress();
+    ref.read(tasksProvider.notifier).resetAll();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('All progress has been reset.')),
     );
@@ -223,8 +228,16 @@ class SettingsScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final auth = AppStateScope.of(context).auth;
+    final themeMode = ref.watch(themeModeProvider);
+    final isDarkMode = themeMode == ThemeMode.dark;
+    final theme = Theme.of(context);
+    final cardBg = isDarkMode
+        ? AppColors.surfaceCard
+        : theme.colorScheme.surfaceContainerHighest;
+    final borderColor =
+        isDarkMode ? AppColors.border : theme.colorScheme.outline;
 
     return AuroraScaffold(
       auroraColor: AppColors.brandViolet,
@@ -298,38 +311,71 @@ class SettingsScreen extends StatelessWidget {
                   label: 'Reset All Progress',
                   borderColor: AppColors.danger,
                   foregroundColor: AppColors.danger,
-                  onPressed: () => _confirmReset(context),
+                  onPressed: () => _confirmReset(context, ref),
                 ),
                 const SizedBox(height: 12),
                 SecondaryButton(
                   label: 'Sign Out',
                   onPressed: () => _confirmSignOut(context),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: Gap.m),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: Gap.m,
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
+                    color: cardBg,
                     borderRadius: BorderRadius.circular(AppRadii.md),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: borderColor),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         'Reduced motion',
-                        style: Theme.of(context).textTheme.bodyLarge,
+                        style: theme.textTheme.bodyLarge,
                       ),
                       Switch.adaptive(
+                        key: const Key('reduced_motion_switch'),
                         value: auth.reducedMotion,
                         activeThumbColor: AppColors.brandViolet,
                         activeTrackColor: AppColors.brandViolet.withValues(
                           alpha: 0.4,
                         ),
                         onChanged: auth.setReducedMotion,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Gap.s),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Gap.m,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                    border: Border.all(color: borderColor),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Dark theme',
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                      Switch.adaptive(
+                        key: const Key('dark_theme_switch'),
+                        value: isDarkMode,
+                        activeThumbColor: AppColors.brandViolet,
+                        activeTrackColor: AppColors.brandViolet.withValues(
+                          alpha: 0.4,
+                        ),
+                        onChanged: (v) => ref
+                            .read(themeModeProvider.notifier)
+                            .toggleDarkLight(v),
                       ),
                     ],
                   ),

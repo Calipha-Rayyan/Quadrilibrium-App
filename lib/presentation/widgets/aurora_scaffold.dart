@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme_tokens.dart';
-import '../../core/constants/app_constants.dart';
+import 'screen_body.dart';
 
-/// Shared Midnight Aurora screen wrapper with restrained top aurora radial glow,
-/// SafeArea, optional persistent bottom navigation, and responsive max-width
-/// centering for desktop/tablet viewports.
+/// Shared Midnight Aurora / Porcelain Plum screen wrapper with restrained top
+/// aurora radial glow, [ScreenBody] safe-area centering, and optional bottom
+/// navigation.
 class AuroraScaffold extends StatelessWidget {
   const AuroraScaffold({
     super.key,
@@ -14,6 +14,7 @@ class AuroraScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.floatingActionButton,
     this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.maxContentWidth = 600,
   });
 
   final Widget body;
@@ -21,11 +22,13 @@ class AuroraScaffold extends StatelessWidget {
   final Widget? bottomNavigationBar;
   final Widget? floatingActionButton;
   final EdgeInsetsGeometry padding;
+  final double maxContentWidth;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
       body: Stack(
@@ -51,15 +54,9 @@ class AuroraScaffold extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppConstants.maxPhoneLayoutWidth,
-                ),
-                child: Padding(padding: padding, child: body),
-              ),
-            ),
+          ScreenBody(
+            maxWidth: maxContentWidth,
+            child: Padding(padding: padding, child: body),
           ),
         ],
       ),

@@ -49,7 +49,7 @@ Students often juggle separate apps for study planning, focus timers, flashcards
 - **Routing:** `go_router`
 - **Typography & Icons:** `google_fonts` (Manrope), `lucide_icons_flutter`
 - **Charts & Animation:** `fl_chart`, `lottie`
-- **State Management:** Flutter built-in `ChangeNotifier` + `InheritedWidget` (`AppStateScope`)
+- **State Management:** `flutter_riverpod` (`TasksNotifier` / `tasksProvider` & `themeModeProvider`) + Flutter `ChangeNotifier` (`AppStateScope`)
 
 ---
 
@@ -117,6 +117,82 @@ flutter build web --release
 
 - **Figma (Editable Source of Truth):** [Quadrilibrium — Midnight Aurora](https://www.figma.com/design/QkraTB0LealCtQFcPzlaNt/Quadrilibrium)
 - **Canonical Local Exports:** [design/README.md](design/README.md) and [design/SCREEN_MANIFEST.csv](design/SCREEN_MANIFEST.csv)
+
+---
+
+## Architecture (Events & Layout Polish Lab)
+
+- **Task Model (`lib/data/models/task_model.dart`):** `TaskModel` stores `id`, `title`, `type` (`TaskType`: Assignment, Quiz, Project, Exam), `deadlineLabel`, `durationMinutes`, `description`, `isCompleted`, and `isFavourite`.
+- **Centralized State (`lib/presentation/providers/tasks_provider.dart`):** `TasksNotifier extends Notifier<List<TaskModel>>` and `tasksProvider` hold the single shared in-memory task list. All mutations (`addTask`, `updateTask`, `toggleTask`, `toggleFavourite`, `removeTask`, `restoreTask`, `resetAll`) produce a new immutable list (`state = [...]`) so every watching widget rebuilds automatically.
+- **ProviderScope (`lib/main.dart`):** Wraps `QuadrilibriumApp` once at the application root. Widgets read reactive state with `ref.watch(tasksProvider)` and trigger actions in event handlers with `ref.read(tasksProvider.notifier)`.
+- **Navigation by ID (`lib/app/router.dart`):** `GoRouter` defines `/academics/task/:id` (`TaskDetailScreen`) and `/academics/task/:id/edit` (`NewTaskScreen(taskId: ...)`). Home and Schedule Generator pass the real `task.id` (`RouteNames.taskDetailPath(task.id)`). Missing or deleted IDs render `"Task not found"` gracefully.
+- **In-Memory Data:** Task data lives in memory only for this lab (no Drift, SQLite, or Firestore). Restarting the app resets the list to the initial sample tasks.
+
+---
+
+## Events (Event Map)
+
+| Screen | User action | Expected application response | Status |
+|---|---|---|---|
+| Welcome | Tap **Log In** | Navigates to `/login` | Done |
+| Welcome | Tap **Create Account** | Navigates to `/register` | Done |
+| Login | Submit invalid email or <8 char password | Displays inline validation error under field | Done |
+| Login | Submit valid prototype credentials | Navigates to `/home` (`context.go`) | Done |
+| Register | Submit empty/mismatched fields | Displays inline validation errors | Done |
+| Register | Submit valid registration form | Navigates to `/register-success` | Done |
+| Home Dashboard | Tap **+** (FAB or header icon) | Opens `/academics/new-task` | Done |
+| Home Dashboard | Type in Search field | Filters task grid by title, type, or notes | Done |
+| Home Dashboard | Tap Filter chip (`All`/`Active`/`Done`/`Favourites`) | Filters displayed tasks | Done |
+| Home Dashboard | Tap complete circle icon on task card | Toggles completion via `tasksProvider` | Done |
+| Home Dashboard | Tap star icon on task card | Toggles favourite via `tasksProvider` | Done |
+| Home Dashboard | Swipe task card left (`Dismissible`) | Removes task and shows Undo `SnackBarAction` | Done |
+| Home Dashboard | Tap Undo on delete SnackBar | Restores deleted task via `restoreTask` | Done |
+| Home Dashboard | Tap a task card | Opens `/academics/task/:id` for that exact task | Done |
+| Home Dashboard | Tap any of the 4 Dimension Cards | Pushes `/academics`, `/fitness`, `/mental`, or `/sleep` | Done |
+| New Task / Edit Task | Tap Save with empty title | Shows `"Please enter a title"`, stays on screen | Done |
+| New Task / Edit Task | Tap Save with valid title | Adds/updates task, shows `"Saved"`, pops back | Done |
+| New Task / Edit Task | Tap Deadline field | Opens `showDatePicker` and updates field | Done |
+| Task Detail | Tap **Mark as Completed / In Progress** | Toggles completion and updates Home | Done |
+| Task Detail | Tap Star icon | Toggles favourite status | Done |
+| Task Detail | Tap Pencil (Edit) icon | Opens pre-filled Edit Task form | Done |
+| Task Detail | Tap Trash (Delete) -> Cancel | Closes dialog, keeps task unchanged | Done |
+| Task Detail | Tap Trash (Delete) -> Confirm | Pops Detail screen, removes task, updates Home | Done |
+| Academics | Tap feature cards | Opens Schedule, Pomodoro, Bluttering, or Flashcards | Done |
+| Schedule Generator | Tap task card / toggle / delete / Add Task | Opens Detail, toggles, deletes with Undo, or opens New Task | Done |
+| Pomodoro Timer | Tap Play / Pause / Reset / Music Randomizer | Starts/pauses/resets timer safely and cycles track | Done |
+| Progress (Analytics) | Scroll dimension charts | Displays 4 independent `fl_chart` cards | Done |
+| Trophy Room | Scroll Unlocked / Locked sections | Displays live achievement progress | Done |
+| Settings | Toggle **Dark theme** switch | Switches `themeModeProvider` between Dark and Light | Done |
+| Settings | Toggle **Reduced motion** switch | Updates animation duration preference | Done |
+| Settings | Tap **Reset All Progress** -> Confirm | Resets dimensions, trophies, and `tasksProvider` | Done |
+| Settings | Tap **Sign Out** -> Confirm | Signs out and navigates to `/` (`Welcome`) | Done |
+
+---
+
+## Layout
+
+### Layout Checklist
+
+- [x] Consistent `AppHeader` / back navigation across screens
+- [x] Spacing tokens `8`, `16`, and `24` (`Gap.s`, `Gap.m`, `Gap.l` in `lib/app/spacing.dart`)
+- [x] Typography uses `Theme.of(context).textTheme`
+- [x] Zero overflow stripes verified at `360px`, `600px`, and `1000px`
+- [x] Forms wrapped in `SingleChildScrollView` so the keyboard never hides fields
+- [x] Touch targets ≥ 44–48 px
+- [x] Accessible contrast in both Midnight Aurora (Dark) and Porcelain Plum (Light) themes
+- [x] Shared widgets (`ScreenBody`, `AuroraScaffold`, `AppCard`, `PrimaryButton`, `SecondaryButton`, `EmptyState`)
+- [x] Empty states (`"Nothing here yet. Tap + to add one."`, `"No tasks match your search."`, `"Task not found"`)
+- [x] Responsive Home task grid (`1` col ≤ 600 px, `2` cols > 600 px, `3` cols > 900 px)
+
+### Tested Screens & Viewport Widths
+
+Tested at **360 px**, **600 px**, and **1000 px** via Flutter widget tests (`test/lab_events_test.dart`):
+- `HomeDashboardScreen`
+- `NewTaskScreen`
+- `TaskDetailScreen`
+- `LoginScreen`
+- `SettingsScreen`
+- `ScheduleGeneratorScreen`
 
 ---
 
