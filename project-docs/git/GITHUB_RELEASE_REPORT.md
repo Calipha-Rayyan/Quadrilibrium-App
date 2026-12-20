@@ -1,5 +1,7 @@
 # Quadrilibrium — GitHub Release Report
 
+> **Historical record (23 November 2026).** The success statements below describe that earlier push, not the present handoff. Non-data changes in the 20 December 2026 handoff are delivered as a patch and have not been pushed from this environment.
+
 **Date:** 2026-11-23  
 **Local repository:** `D:\Student Productivity Tracker\quadrilibrium`  
 

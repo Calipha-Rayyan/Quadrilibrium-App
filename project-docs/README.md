@@ -1,9 +1,11 @@
 # Quadrilibrium — Midnight Aurora
 
-**Standards-informed project documentation pack**  
-Version: 1.0  
-Prepared: 23 November 2026  
-Platform: Flutter / Dart  
+**Standards-informed project documentation pack**
+Version: 1.0
+Original documentation baseline: 23 November 2026
+
+Presentation handoff update: 20 December 2026
+Platform: Flutter / Dart
 Tagline: *Balance in the Dark*
 
 ## 1. What this project is
@@ -29,7 +31,11 @@ The main navigation contains **Home, Progress, Trophies and Settings**. The Prog
 | `TEST_PLAN.md` | Acceptance, unit, widget, integration and UI checks |
 | `SECURITY.md` | Privacy and security requirements |
 | `DECISIONS.md` | Record of important design and technical decisions |
-| `MEMORY.md` | Current project state and next actions |
+| `MEMORY.md` | Historical project state notes and next actions |
+| `../PRESENTATION_GUIDE.md` | Presentation demo order, talk track, limitations and common questions |
+| `../LOCAL_COMMIT_AND_PUSH.md` | Safe instructions for applying the prepared source to an existing GitHub clone |
+| `../HANDOFF_AUDIT.md` | File-level change summary, data-layer preservation and static validation record |
+| `../LOCAL_COMMIT_AND_PUSH.ps1` | Checks clone identity/clean status, overlays files, commits and pushes without force |
 | `.env.example` | Safe environment-variable template; no real secrets |
 | `.gitignore` | Flutter/Dart and local-secret ignore rules |
 | `docs/ANALYTICS_SCALE_SPEC.md` | Exact formulas, units, reference ranges and graph behavior |
@@ -66,16 +72,17 @@ flutter run -d chrome
 
 The current Home ring shows **four dimensions tracked**, not a fabricated composite health score. The Analytics graphs use separate metric units and ranges. All visible numbers are illustrative sample values until real tracking is implemented.
 
-## 5. First implementation sequence
+## 5. Current handoff sequence
 
-1. Verify the repository and preserve existing files.
-2. Implement the app shell, Midnight Aurora theme and GoRouter routes.
-3. Build shared widgets and navigation.
-4. Implement Welcome, Login, Register, Home and Analytics/Progress.
-5. Add sample-data models and calculation utilities.
-6. Implement the four dimension modules one vertical slice at a time.
-7. Add tests for metric calculations and navigation.
-8. Configure Android SDK and Windows Developer Mode before Android/Windows plugin builds.
+The Flutter prototype and its 34-screen manifest are implemented. For the next presentation/review cycle:
+
+1. Read the root [`PRESENTATION_GUIDE.md`](../PRESENTATION_GUIDE.md) and follow the recommended demo flow.
+2. From PowerShell at the project root, run `./tool/quality_check.ps1` to execute dependency resolution, formatting, analysis, tests, coverage, coverage summary and a web release build.
+3. Or run the individual commands shown in the root `README.md`; inspect `coverage/lcov.info` with `dart run tool/coverage_summary.dart`.
+4. Use Chrome for a local walkthrough if Android SDK setup is still unavailable.
+5. Treat previous test/build notes as historical until the current checkout has been rerun.
+
+Platform identity and app icons are configured for the Calipha namespace. Android/macOS require outbound network access for Google Fonts runtime fetching. Configure protected signing credentials before distributing a release build.
 
 ## 6. Standards note
 

@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- GoogleFonts loads the Manrope font at runtime when it is not cached. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="quadrilibrium"
+        android:label="Quadrilibrium"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round">
         <activity
             android:name=".MainActivity"
             android:exported="true"

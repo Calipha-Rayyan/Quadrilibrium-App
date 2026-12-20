@@ -193,7 +193,12 @@ Main navigation is Home, Progress, Trophies and Settings. Focused activities suc
 
 ## 6. State management
 
-Start with Flutter built-ins (`ChangeNotifier`, `ValueNotifier`, `setState`) where they fit. Use one pattern consistently per feature. Do not introduce Provider, Riverpod, Bloc or another dependency solely because it is popular; adopt one only after a concrete state-management need is documented in `DECISIONS.md`.
+The implementation currently uses two state patterns for different feature groups:
+
+- **Task/Home flow:** `flutter_riverpod` `NotifierProvider` for `TasksNotifier` and `tasksProvider`. This owns the shared task-screen state.
+- **Other feature view models:** Flutter `ChangeNotifier` instances grouped by `AppState`, exposed through `AppStateScope`. Screens listen to the relevant view model.
+
+Do not introduce a third state-management framework for the presentation milestone. Keep state ownership explicit and avoid duplicating the same feature state across both patterns.
 
 Timers must use a single source of truth for duration, remaining time and running/paused/completed state. UI animation must not become the source of truth for elapsed time.
 

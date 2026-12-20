@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "quadrilibrium" "\0"
+            VALUE "CompanyName", "Calipha Tech" "\0"
+            VALUE "FileDescription", "Quadrilibrium" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "quadrilibrium" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
+            VALUE "InternalName", "Quadrilibrium" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Calipha Tech. All rights reserved." "\0"
             VALUE "OriginalFilename", "quadrilibrium.exe" "\0"
-            VALUE "ProductName", "quadrilibrium" "\0"
+            VALUE "ProductName", "Quadrilibrium" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

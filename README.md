@@ -68,7 +68,7 @@ quadrilibrium/
 │   ├── core/                   # Constants, validators, date/time & analytics calculators
 │   ├── data/                   # Typed immutable models, repositories, sample data
 │   └── presentation/           # Screens, ChangeNotifier view models, shared widgets
-├── assets/                     # Runtime app assets only (images, icons, fonts, animations)
+├── assets/                     # Original branding artwork used to generate platform assets
 ├── design/                     # Canonical Figma design references (not bundled at runtime)
 │   ├── README.md               # Guide to canonical design assets
 │   ├── SCREEN_MANIFEST.csv     # 34-screen index mapped to Flutter files & Figma
@@ -77,8 +77,8 @@ quadrilibrium/
 │   ├── exports/                # Combined 34-page PDF snapshot
 │   └── source/                 # Original CS 442 lab brief PDF
 ├── project-docs/               # Canonical documentation (PRD, ARCHITECTURE, DESIGN, RULES, audits, implementation)
-├── test/                       # Unit tests & 393×852 phone-viewport widget tests
-└── integration_test/           # Integration test directory
+├── test/                       # 8 unit tests and 13 widget tests (including responsive widths)
+└── integration_test/           # Planned end-to-end test scenarios (none automated yet)
 ```
 
 ---
@@ -108,10 +108,20 @@ flutter run -d chrome
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
+flutter test --coverage
+dart run tool/coverage_summary.dart
 flutter build web --release
 ```
 
 ---
+
+## App identity and platform branding
+
+The provided Quadrilibrium artwork is wired into Android adaptive/legacy icons, iOS/macOS icon sets, Windows ICO and web/PWA icons. Display names and platform identifiers use the Calipha namespace instead of the Flutter template defaults. Android and macOS have the outbound network permission/entitlement required for the `google_fonts` Manrope runtime fetch.
+
+## Local GitHub handoff
+
+The ZIP intentionally excludes `.git`. To apply this package to an existing clean clone of `Calipha-Rayyan/Quadrilibrium-App`, follow [LOCAL_COMMIT_AND_PUSH.md](LOCAL_COMMIT_AND_PUSH.md). Its PowerShell helper checks the repository, fast-forwards `main`, creates a conventional commit and pushes without force. See [HANDOFF_AUDIT.md](HANDOFF_AUDIT.md) for the exact changes and validation limits.
 
 ## Design References
 
@@ -184,9 +194,9 @@ flutter build web --release
 - [x] Empty states (`"Nothing here yet. Tap + to add one."`, `"No tasks match your search."`, `"Task not found"`)
 - [x] Responsive Home task grid (`1` col ≤ 600 px, `2` cols > 600 px, `3` cols > 900 px)
 
-### Tested Screens & Viewport Widths
+### Widget-test viewport coverage
 
-Tested at **360 px**, **600 px**, and **1000 px** via Flutter widget tests (`test/lab_events_test.dart`):
+The suite includes a responsive viewport test for **360 px**, **600 px**, and **1000 px**. These are source-level test cases; rerun the suite locally before reporting a fresh pass. The current flow tests cover:
 - `HomeDashboardScreen`
 - `NewTaskScreen`
 - `TaskDetailScreen`
@@ -198,8 +208,10 @@ Tested at **360 px**, **600 px**, and **1000 px** via Flutter widget tests (`tes
 
 ## Development Status
 
-- **Implemented & Verified:** All 31 core screens + 3 confirmation/state screens (34 manifest entries), full `GoRouter` navigation, centralized Midnight Aurora design system, interactive timers/forms/charts, 14 passing unit & widget tests, `0` analyzer issues, and verified `flutter build web --release`.
-- **Current Scope Limitations:** Uses local in-memory repositories with clearly labeled sample data for the Milestone 1 prototype (no live backend authentication or remote database yet). Android APK builds require installing the Android SDK locally.
+- **Implemented prototype scope:** 34 screen-manifest entries, GoRouter navigation, Midnight Aurora/Porcelain Plum themes, interactive timers, forms, charts, feature flows and responsive layouts.
+- **Existing automated tests:** 8 unit tests and 13 widget tests are present in `test/`. Historical development notes recorded a 14-test pass on an earlier snapshot; the current 21-test suite must be rerun locally before claiming a fresh pass.
+- **Verification status for this handoff:** Flutter/Dart were not available in the editing environment, so no new analyzer, test, coverage or release-build result is claimed.
+- **Platform status:** Android builds require a configured Android SDK. Release builds currently use debug signing and are suitable for local demonstration only, not app-store distribution.
 - See [project-docs/implementation/IMPLEMENTATION_REPORT.md](project-docs/implementation/IMPLEMENTATION_REPORT.md) for full details.
 
 ---
@@ -208,5 +220,6 @@ Tested at **360 px**, **600 px**, and **1000 px** via Flutter widget tests (`tes
 
 1. Read `AGENTS.md`, `project-docs/ARCHITECTURE.md`, `project-docs/DESIGN.md`, and `project-docs/RULES.md`.
 2. Make focused changes following Conventional Commits (`feat:`, `fix:`, `docs:`, `design:`, `test:`, `chore:`).
-3. Run `dart format lib test`, `flutter analyze`, and `flutter test` before pushing.
+3. On Windows PowerShell, run `./tool/quality_check.ps1` before pushing; it runs formatting, analysis, tests, coverage and a web release build. Fix any reported failure rather than treating the script itself as proof of success.
 4. Preserve wellbeing safeguards and never commit secrets, `.env` files, or keystores.
+5. Use [LOCAL_COMMIT_AND_PUSH.md](LOCAL_COMMIT_AND_PUSH.md) when applying the prepared handoff to an existing clone.

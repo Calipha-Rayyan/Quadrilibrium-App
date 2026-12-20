@@ -130,6 +130,8 @@ Run:
 dart format lib test
 flutter analyze
 flutter test
+flutter test --coverage
+dart run tool/coverage_summary.dart
 flutter run -d chrome
 ```
 
@@ -138,3 +140,14 @@ Run `flutter test` and `flutter analyze` after every coherent milestone. Add int
 ## 6. Completion rule
 
 A task is complete only when acceptance criteria are met and the corresponding test evidence is recorded. A Figma link or successful static analysis alone does not prove a feature works at runtime.
+
+
+## 7. Week 15 test and coverage workflow
+
+The current source has unit tests for analytics/date/validation logic and widget tests for authentication, navigation, task forms, schedule actions, timer behavior and responsive layouts. The current test inventory is **8 unit tests + 13 widget tests (21 total)**; verify this number after adding or removing tests.
+
+Follow Arrange / Act / Assert. Use deterministic fixtures and keep widget tests independent of a phone, network or external account. Use `tester.pump()` for a controlled frame or active spinner; use `pumpAndSettle()` only when animations are expected to stop. Do not use `pumpAndSettle()` while an indefinite spinner/animation is running.
+
+Run `flutter test --coverage` before running `dart run tool/coverage_summary.dart`. The script reports per-file and overall line coverage plus lines not executed. Coverage is a map of untested paths, not a guarantee of zero defects.
+
+A successful test result must be captured from the exact current checkout. Previous test totals or older build outputs are historical evidence only.
